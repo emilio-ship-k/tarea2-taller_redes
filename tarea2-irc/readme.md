@@ -30,4 +30,12 @@ docker build -t miniircd-server .
 docker run -d --name irc-servidor --network red-irc --ip 172.20.0.10 
 -p 6667:6667 miniircd-server
 
+#para comprobar que funciono el contenedor usas este comando:
+
+docker logs irc-servidor
+
+#para detener el contenedor osea apagarlo es con:
+
+docker stop irc-servidor
+
 ```
