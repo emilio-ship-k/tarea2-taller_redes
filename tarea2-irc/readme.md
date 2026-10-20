@@ -17,4 +17,17 @@ docker network create --driver=bridge --subnet=172.20.0.0/24
 ```
 ---
 
-## 2. seguir
+## 2. Entras al archivo servidor y colocas este codigo para crear la imagen
+## de miniircd servidor y despues crear el contenedor
+
+``` bash
+#Crear la imagen a ocupar para el servidor
+docker build -t miniircd-server .
+
+#Despues de crear la imagen, colocas el siguiente comando para crear el contenedor
+#Igual lo corte por se muy largo
+
+docker run -d --name irc-servidor --network red-irc --ip 172.20.0.10 
+-p 6667:6667 miniircd-server
+
+```
