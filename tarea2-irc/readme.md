@@ -11,8 +11,7 @@ Copia y pega este codigo para crear la red donde se comunicaran los irc.
 
 ``` bash
 # Lo separe con espacio porque es largo para este readme
-docker network create --driver=bridge --subnet=172.20.0.0/24 
--o com.docker.network.bridge.name=br-irc red-irc
+docker network create --driver=bridge --subnet=172.20.0.0/24 -o com.docker.network.bridge.name=br-irc red-irc
 
 ```
 ---
@@ -27,8 +26,7 @@ docker build -t miniircd-server .
 #Despues de crear la imagen, colocas el siguiente comando para crear el contenedor
 #Igual lo corte por se muy largo
 
-docker run -d --name irc-servidor --network red-irc --ip 172.20.0.10 
--p 6667:6667 miniircd-server
+docker run -d --name irc-servidor --network red-irc --ip 172.20.0.10 -p 6667:6667 miniircd-server
 
 #para comprobar que funciono el contenedor usas este comando:
 
@@ -56,8 +54,7 @@ docker pull irssi:latest
 
 ``` bash
 
-docker run -it --rm --name irc-cliente1 --network red-irc --ip 172.20.0.20 -e TERM=$TERM 
-irssi:latest
+docker run -it --rm --name irc-cliente1 --network red-irc --ip 172.20.0.20 -e TERM=$TERM irssi:latest
 
 ```
 
@@ -89,8 +86,7 @@ y para salir del programa solo usas este comando
 
 ``` bash
 
-docker run -it --rm --name irc-cliente2 --network red-irc --ip 172.20.0.20 -e TERM=$TERM 
-irssi:latest
+docker run -it --rm --name irc-cliente2 --network red-irc --ip 172.20.0.20 -e TERM=$TERM irssi:latest
 
 lo unico que cambias es el nombre de irc-cliente_numero para crear mas contenedores de tipo 
 clientes y repites los mismo pasos de 6.
