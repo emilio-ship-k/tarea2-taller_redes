@@ -38,8 +38,7 @@ docker stop irc-servidor
 
 ```
 
-## 3. abres otra terminal y dentro entras a la carpeta de tarea2-irs, vamos a instalar 
-##la imagen de irss aprovechando que ya tiene una en docker hub solo ejecutas este comando.
+## 3. abres otra terminal y dentro entras a la carpeta de tarea2-irs, vamos a instalar, la imagen de irss aprovechando que ya tiene una en docker hub solo ejecutas este comando.
 
 ``` bash
 
@@ -88,8 +87,7 @@ y para salir del programa solo usas este comando
 
 docker run -it --rm --name irc-cliente2 --network red-irc --ip 172.20.0.20 -e TERM=$TERM irssi:latest
 
-lo unico que cambias es el nombre de irc-cliente_numero para crear mas contenedores de tipo 
-clientes y repites los mismo pasos de 6.
+#lo unico que cambias es el nombre de irc-cliente_numero para crear mas contenedores de tipo clientes y repites los mismo pasos de 6.
 
 ```
 
