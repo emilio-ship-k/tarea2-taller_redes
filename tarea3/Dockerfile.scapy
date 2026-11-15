@@ -1,0 +1,18 @@
+# Se levanta como tercer nodo en la red red-irc (IP 172.20.0.30).
+FROM python:3.11-slim
+
+# Utilidades para inspeccionar la red en vivo (opcionales, pero comodas).
+RUN apt-get update && apt-get install -y \
+        tcpdump \
+        iproute2 \
+        net-tools \
+    && rm -rf /var/lib/apt/lists/*
+
+RUN pip install --no-cache-dir scapy
+
+WORKDIR /opt
+# Copia todos los scripts de Scapy (.py) al contenedor
+COPY *.py ./
+
+# Entramos a una shell: todo se ejecuta a mano para que el cambio se vea.
+CMD ["bash"]
