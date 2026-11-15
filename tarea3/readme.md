@@ -24,9 +24,18 @@ Con el `Dockerfile.scapy` y los scripts `.py` en la misma carpeta:
 docker build -t scapy-mitm -f Dockerfile.scapy .
 
 docker run -it --rm --name atacante --network red-irc --ip 172.20.0.30 \
-    --cap-add=NET_ADMIN --cap-add=NET_RAW scapy-mitm bash
+    --cap-add=NET_ADMIN --cap-add=NET_RAW \
+    --sysctl net.ipv4.ip_forward=0 \
+    scapy-mitm bash
 ```
 Quedas en la shell del contenedor (prompt `root@...:/opt#`). = Terminal T4.
+
+> `--sysctl net.ipv4.ip_forward=0`: desactiva el reenvío automático del kernel
+> DESDE EL ARRANQUE. Es obligatorio para las modificaciones: si queda en 1, el
+> kernel reenvía el paquete original en paralelo a tu script y la modificación
+> no pega (duplicados / retransmisiones). No se puede cambiar luego con `echo`
+> porque `/proc/sys` es de solo lectura en el contenedor; por eso va aquí.
+> Verifica dentro con: `cat /proc/sys/net/ipv4/ip_forward` (debe decir 0).
 
 donde -it: Combina dos opciones (-i de interactivo y -t de terminal) que te permiten escribir comandos dentro del contenedor como si estuvieras en una consola normal.
 
@@ -41,10 +50,19 @@ scapy-mitm: Es el nombre de la imagen de Docker base que contiene Python, Scapy 
 bash: Es el programa que se ejecutará al iniciar el contenedor, abriendo directamente una terminal Bash para que empieces a trabajar.
 
 ## Paso 3 - Terminales de trabajo
+Necesitas 4 terminales. OJO: el contenedor atacante es UNO SOLO.
+- **T4** es la que ya abriste con `docker run` en el Paso 2.
+- Para abrir MÁS terminales dentro del MISMO atacante (T3), usa `docker exec`,
+  **NO** otro `docker run`. Un segundo `run` crea un contenedor DISTINTO (otra
+  red, otro tráfico) y por eso el sniff no vería nada de lo que pasa en el otro.
+
 - **T1** logs servidor:  `docker logs -f irc-servidor`
 - **T2** cliente irssi:  la sesión donde escribes como usuario
-- **T3** atacante #2:     `docker exec -it atacante bash`
-- **T4** atacante #1:     la del `docker run`
+- **T4** atacante #1:     la que abriste con `docker run` (Paso 2)
+- **T3** atacante #2:     `docker exec -it atacante bash`   <- entra al MISMO contenedor
+
+> Regla: `docker run` se usa UNA vez (crea el atacante). Cada terminal extra en
+> ese atacante se abre con `docker exec -it atacante bash`.
 
 ---
 
@@ -66,8 +84,9 @@ Observa en T1 cómo reacciona el servidor. Luego `exit()`.
 
 ## Paso 5 - Ponerse en medio (T3) - ARP spoofing
 Solo se necesita para las modificaciones (alterar tráfico en vivo).
+El `ip_forward` ya quedó en 0 desde el `docker run` (Paso 2); confírmalo:
 ```bash
-echo 0 > /proc/sys/net/ipv4/ip_forward   # 0: que SOLO reenvie nuestro script
+cat /proc/sys/net/ipv4/ip_forward   # debe decir 0
 scapy
 ```
 ```python

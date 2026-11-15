@@ -60,10 +60,54 @@ Levanta el contenedor atacante.
 - `--cap-add=NET_RAW`: permite enviar paquetes crudos (lo que necesita Scapy).
 
 ```bash
-echo 0 > /proc/sys/net/ipv4/ip_forward
+--sysctl net.ipv4.ip_forward=0      # bandera del docker run
 ```
 Apaga el reenvío automático del kernel. Con `0`, el kernel NO reenvía solo los
-paquetes interceptados: lo hace nuestro script. Así controlamos cada paquete.
+paquetes interceptados: lo hace nuestro script (con `sendp`, a nivel de enlace,
+que no depende de este valor). Así controlamos cada paquete.
+
+Si queda en `1`, el kernel reenvía el paquete ORIGINAL en paralelo a tu script,
+que manda el modificado. Los dos llegan con el mismo número de secuencia TCP:
+se producen duplicados, retransmisiones e incluso ICMP Redirect, y la
+modificación no pega (el servidor se queda con el original).
+
+**Importante:** este valor NO se puede cambiar con `echo 0 > /proc/.../ip_forward`
+dentro del contenedor, porque Docker monta `/proc/sys` como SOLO LECTURA
+(`Read-only file system`). Por eso se fija al crear el contenedor con la bandera
+`--sysctl net.ipv4.ip_forward=0` del `docker run`. `net.ipv4.ip_forward` es un
+parámetro "namespaced" (propio de cada contenedor), así que Docker permite
+fijarlo así. Verifica dentro con `cat /proc/sys/net/ipv4/ip_forward`.
+
+### docker run vs docker exec (abrir varias terminales en el atacante)
+
+Esta distinción es clave y es un error típico. Ambos abren una terminal, pero
+hacen cosas MUY distintas:
+
+- **`docker run ... imagen bash`**: CREA e inicia un contenedor NUEVO a partir
+  de la imagen. Cada `docker run` = un contenedor distinto, con su propio
+  sistema de archivos, su propia IP y su propia red. Si lo corres dos veces,
+  tienes DOS atacantes separados que no comparten absolutamente nada (ni el
+  tráfico, ni el `arp_mitm`, ni las variables de Scapy).
+
+- **`docker exec -it atacante bash`**: ejecuta un comando (aquí, abre una shell)
+  DENTRO de un contenedor que YA está corriendo. No crea nada: entra al mismo
+  contenedor `atacante`. Es como abrir otra pestaña de la misma máquina.
+
+Por eso, para tener varias terminales sobre el mismo atacante:
+```bash
+docker run -it --rm --name atacante ... scapy-mitm bash   # UNA vez: crea el atacante (T4)
+docker exec -it atacante bash                              # cada terminal extra (T3): MISMO atacante
+```
+
+Consecuencia práctica: si abres T3 con `docker run` en vez de `docker exec`,
+quedas en otro contenedor con otra IP y otra red. El `sniff` de esa terminal no
+ve el tráfico del primero, y por eso parece que "no captura nada". La solución
+es usar `docker exec` para todas las terminales extra del atacante.
+
+Flags compartidos:
+- `-i` (interactivo) y `-t` (terminal): en ambos comandos permiten escribir y
+  ver la salida como en una consola normal.
+- `--rm` (solo en `run`): borra el contenedor al salir.
 
 ---
 
