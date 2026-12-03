@@ -62,7 +62,7 @@ docker run -it --rm --name irc-cliente1 --network red-irc --ip 172.20.0.20 -e TE
 ``` bash
 
 usas este para conectarte al servidor y ademas te colocas un nombre de usuario
-/conect 172.20.0.10 -nick nombre_usuario
+/connect 172.20.0.10 -nick nombre_usuario
 
 dentro usas este comando para entrar un canal de chat
 /join #redes

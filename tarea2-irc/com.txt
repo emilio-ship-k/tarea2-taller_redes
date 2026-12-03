@@ -1,0 +1,11 @@
+docker network create --driver=bridge --subnet=172.20.0.0/24 -o com.docker.network.bridge.name=br-irc red-irc
+
+docker build -t miniircd-server .
+
+docker pull irssi
+
+docker network 
+
+docker run -d --name irc-servidor --network red-irc --ip 172.20.0.10 -p 6667:6667 miniircd-server
+
+docker run -it --rm --name irc-cliente1 --network red-irc --ip 172.20.0.20 -e TERM=$TERM irssi:latest
